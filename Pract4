@@ -1,0 +1,72 @@
+
+
+
+def findMaxSum(arr, s, e, constraint):
+    if s > e:
+        return float('-inf'), -1, -1
+
+    if s == e:
+        if arr[s] <= constraint:
+            return arr[s], s, s
+        else:
+            return float('-inf'), -1, -1
+
+    mid = (s + e) // 2
+    left = findMaxSum(arr, s, mid, constraint)
+    right = findMaxSum(arr, mid + 1, e, constraint)
+    cross = crossSum(arr, s, mid, e, constraint)
+
+    max_result = left
+    if right[0] > max_result[0]:
+        max_result = right
+    if cross[0] > max_result[0]:
+        max_result = cross
+
+    return max_result
+
+
+def crossSum(arr, s, mid, e, constraint):
+    leftSum = float('-inf')
+    sum = 0
+    maxLeft = mid
+
+    for i in range(mid, s - 1, -1):
+        sum += arr[i]
+        if sum <= constraint and sum > leftSum:
+            leftSum = sum
+            maxLeft = i
+
+    rightSum = float('-inf')
+    sum = 0
+    maxRight = mid + 1
+
+    for i in range(mid + 1, e + 1):
+        sum += arr[i]
+        if leftSum != float('-inf') and leftSum + sum <= constraint and leftSum + sum > rightSum:
+            rightSum = leftSum + sum
+            maxRight = i
+
+    if leftSum != float('-inf') and rightSum != float('-inf'):
+        return rightSum, maxLeft, maxRight
+    if leftSum != float('-inf') and leftSum > rightSum:
+        return leftSum, maxLeft, mid
+
+    return float('-inf'), -1, -1
+
+
+t = int(input("Enter number of test cases: "))
+
+for _ in range(t):
+    arr = list(map(int, input("Enter array elements: ").split()))
+    constraint = int(input("Enter constraint: "))
+    n = len(arr)
+
+    result = findMaxSum(arr, 0, n - 1, constraint)
+
+    if result[0] == float('-inf'):
+        print("No feasible subarray found.")
+    else:
+        print("Best subarray with max sum under constraint:")
+        for i in range(result[1], result[2] + 1):
+            print(arr[i], end=" ")
+        print("\nSum =", result[0])
